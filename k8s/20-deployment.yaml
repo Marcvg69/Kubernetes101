@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8s101-app
+  namespace: k8s101
+  labels:
+    app: k8s101
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: k8s101
+  template:
+    metadata:
+      labels:
+        app: k8s101
+    spec:
+      containers:
+        - name: web
+          image: youruser/k8s101:dev # <-- change to your Docker Hub (or use make to set IMAGE)
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secret
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
