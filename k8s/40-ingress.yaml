@@ -1,17 +1,15 @@
-# Requires an Ingress controller (e.g., NGINX). On minikube: `minikube addons enable ingress`.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: k8s101-ingress
   namespace: k8s101
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /$1
 spec:
+  ingressClassName: nginx
   rules:
     - host: k8s101.local
       http:
         paths:
-          - path: /?(.*)
+          - path: /
             pathType: Prefix
             backend:
               service:

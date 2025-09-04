@@ -32,3 +32,19 @@ k8s-apply: ## Apply all manifests to cluster
 
 k8s-delete: ## Delete all manifests from cluster
 	kubectl delete -f k8s/ || true
+	
+run-quiet: ## Run backend with fewer reload messages (exclude .venv)
+	uvicorn app.main:app --reload --reload-exclude ".venv/*" --host 0.0.0.0 --port 8000
+
+# --- Minikube helpers ---
+IMAGE_FE ?= youruser/k8s101-frontend:dev
+
+minikube-image-build: ## Build backend image directly into Minikube
+	minikube image build -t $(IMAGE) .
+
+minikube-image-build-frontend: ## Build frontend image directly into Minikube
+	minikube image build -t $(IMAGE_FE) -f Dockerfile.frontend .
+
+rollout-backend: ## Use locally built image on backend deployment
+	kubectl -n k8s101 set image deploy/k8s101-app web=$(IMAGE) --record
+	kubectl -n k8s101 rollout status deploy/k8s101-app
